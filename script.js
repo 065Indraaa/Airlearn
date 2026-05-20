@@ -34,6 +34,39 @@ const broadcasts = [
   "Bluecat does not haunt you. He drags you up a level.",
 ];
 
+const hijackLines = [
+  {
+    owl: "You missed your streak. Do better tomorrow.",
+    bluecat: "Missed a day? Good. Now the comeback has lore.",
+    fun: 42,
+    damage: 18,
+  },
+  {
+    owl: "Practice now or your progress is in danger.",
+    bluecat: "Progress is not scared. Hit one lesson and keep moving.",
+    fun: 57,
+    damage: 24,
+  },
+  {
+    owl: "Repeat this phrase until it feels correct.",
+    bluecat: "Say it once, meme it twice, remember it forever.",
+    fun: 64,
+    damage: 31,
+  },
+  {
+    owl: "Your streak needs attention.",
+    bluecat: "Your comeback needs a soundtrack. Run the lesson.",
+    fun: 71,
+    damage: 36,
+  },
+  {
+    owl: "Incorrect. Try again.",
+    bluecat: "Wrong answer, right direction. Fix it and flex the level-up.",
+    fun: 83,
+    damage: 44,
+  },
+];
+
 const lessons = [
   {
     prompt: 'The Green Owl says: "Miss one day and you are finished."',
@@ -125,6 +158,13 @@ const classroomStatus = document.querySelector("#classroomStatus");
 const feedList = document.querySelector("#feedList");
 const cursorGlow = document.querySelector(".cursor-glow");
 const broadcastText = document.querySelector("#broadcastText");
+const owlLine = document.querySelector("#owlLine");
+const bluecatLine = document.querySelector("#bluecatLine");
+const machineStep = document.querySelector("#machineStep");
+const machineMode = document.querySelector("#machineMode");
+const funGain = document.querySelector("#funGain");
+const owlDamage = document.querySelector("#owlDamage");
+let hijackLineIndex = 0;
 
 function renderChapter(key) {
   const chapter = chapters[key];
@@ -234,6 +274,31 @@ document.querySelector("#newBroadcast").addEventListener("click", () => {
   chaos = Math.min(100, chaos + 4);
   addFeed("Bluecat dropped a new line for the Airlearn side.");
   updateChaos();
+});
+
+document.querySelector("#hijackLine").addEventListener("click", () => {
+  hijackLineIndex = (hijackLineIndex + 1) % hijackLines.length;
+  const line = hijackLines[hijackLineIndex];
+  owlLine.textContent = line.owl;
+  bluecatLine.textContent = line.bluecat;
+  machineStep.textContent = String(hijackLineIndex + 1).padStart(2, "0");
+  machineMode.textContent = hijackLineIndex % 2 === 0 ? "Green Owl input" : "Bluecat rewrite";
+  funGain.textContent = `+${line.fun}%`;
+  owlDamage.textContent = `-${line.damage}%`;
+  chaos = Math.min(100, chaos + 8);
+  hijacks += 404;
+  addFeed("Lesson hijacked. Bluecat rewrote the owl energy.");
+  updateChaos();
+});
+
+document.querySelectorAll(".ammo-card").forEach((card) => {
+  card.addEventListener("click", async () => {
+    const line = card.dataset.ammo;
+    await navigator.clipboard?.writeText(line).catch(() => {});
+    addFeed(`Ammo copied: ${line}`);
+    chaos = Math.min(100, chaos + 5);
+    updateChaos();
+  });
 });
 
 document.querySelector(".sound-toggle").addEventListener("click", (event) => {
